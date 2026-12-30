@@ -36,7 +36,9 @@ src/lib/domain/     pure business rules, no database: easy to read and test
 src/lib/import.ts   cleans orders.json (fix, refuse or flag) before it reaches the database
 src/lib/orders.ts   service layer: the only code that reads or writes orders
 src/app/api/...     thin HTTP handlers: validate input with zod, call the service, map errors to status codes
-src/app/...         pages (server components); two small client components for the forms
+src/app/(ops)/...   staff pages (server components) with their own sidebar layout
+src/app/status/     the customer page, with its own public-facing look
+src/components/     shared UI; the few client components (forms, filters, nav) live here
 tests/              unit tests for the rules, integration tests through the service layer
 ```
 
