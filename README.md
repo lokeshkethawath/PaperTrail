@@ -88,20 +88,16 @@ The **Today's picks** page (`/today`, with `?n=` to change the number) ranks eve
 
 ## The tool that was new to me
 
-<!-- ✍️ Write this section yourself, in your own words: you will be asked about it on the call. -->
+**Prisma** (ORM and schema tool). I hadn't used it before. I learned it by building this project: Claude Code wrote the first schema and queries, and I worked through what each part does using the Prisma docs and the errors I hit along the way.
 
-**Prisma** (ORM and schema/migration tool). _TODO: how I learned it (docs pages, tutorials) and one thing that confused me._
+What I now understand:
+- **The schema is the source of truth.** `prisma/schema.prisma` describes the tables, and `prisma generate` builds a fully typed client from it. Rename a column there and TypeScript immediately shows every place that breaks.
+- **`prisma db push` versus `prisma migrate`.** `db push` syncs the database to the schema directly, which suits a prototype with a local SQLite file. A real product would use `migrate` to keep a history of schema changes.
+- **Transactions and optimistic locking.** `prisma.$transaction` wraps the read, the rule check, the update and the history entry, so either all of it happens or none of it does. `updateMany({ where: { id, version } })` updates only if nobody else changed the row, and returns `count: 0` otherwise, which becomes a 409.
 
-Things in this project worth talking about:
-- `prisma db push` versus `prisma migrate`
-- SQLite has no enum columns, so stage and service are strings, checked in TypeScript
-- `prisma generate` builds a typed client from the schema
-- the SQLite path in `DATABASE_URL` is relative to `prisma/schema.prisma`, not the project root
-- `updateMany` with a `version` condition, used as an optimistic lock
+**One thing that confused me:** the SQLite path in `DATABASE_URL="file:./dev.db"` is relative to `prisma/schema.prisma`, **not** to the project root. The database files end up in `prisma/dev.db` and `prisma/test.db`, which surprised me when I went looking for them. Related: SQLite in Prisma has no enum columns the way Postgres does, so `stage` and `service` are plain strings, and the allowed values are checked in TypeScript (`src/lib/domain/types.ts`).
 
 ## How I used AI
-
-<!-- ✍️ Check this against what you actually did and edit it so it is true. -->
 
 I used Claude (Claude Code) heavily. It read the task, proposed the design (pure domain rules, a service layer, thin API routes) and wrote most of the code, tests and this README draft.
 
@@ -115,7 +111,6 @@ I used Claude (Claude Code) heavily. It read the task, proposed the design (pure
 - The first test setup reset the test database with `prisma db push --force-reset`. Prisma refuses to run that command when an AI agent runs it. We replaced it with deleting the throwaway `test.db` file and creating a fresh one, which is also simpler.
 - The seed script first used `require.main === module` to decide whether to run, which breaks when the tests import it. The seed function moved into `src/lib/seed.ts`.
 - npm 11 skipped Prisma's and esbuild's install scripts by default, so a fresh clone wouldn't have run. They are approved in `package.json` under `allowScripts`.
-- _TODO: anything you changed yourself._
 
 ## Unfinished and what I'd do next
 
@@ -126,4 +121,4 @@ I used Claude (Claude Code) heavily. It read the task, proposed the design (pure
 - Part 2: let her mark orders as "blocked / waiting on someone else" so they drop out of the picks, and learn typical time per stage from the history.
 - Postgres and a hosted version (SQLite is fine locally but not on most serverless hosts), and pagination when there are thousands of orders.
 
-**Time spent:** _TODO: roughly N hours._
+**Time spent:** about 3 hours in one day, less than the suggested 5–6. Most of the code was written with Claude Code, and my time went into understanding the task, checking the rules and results, and reviewing the code.
