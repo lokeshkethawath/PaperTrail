@@ -1,0 +1,17 @@
+# One-click hosting on Render (render.com -> New -> Blueprint -> pick this repo).
+# Free plan: the app sleeps after 15 idle minutes, and the SQLite file lives on
+# the server's temporary disk, so the demo data resets to the 12 sample orders
+# whenever the server restarts.
+services:
+  - type: web
+    name: papertrail
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:hosted
+    healthCheckPath: /api/orders
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: APP_TODAY
+        value: "2027-01-11"

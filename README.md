@@ -30,6 +30,14 @@ npm run dev     # creates and seeds the SQLite database, then serves http://loca
 - `npm run typecheck` runs the TypeScript compiler.
 - Customer page logins you can try: `PT-1003` with `mei.tanaka@example.com` (in any case), or `PT-1004` with `lucas.pereira@example.com` (on hold).
 
+## Hosted version
+
+**Live demo:** _link coming_
+
+Hosted on Render's free plan from [`render.yaml`](render.yaml): Render → **New → Blueprint** → pick this repo. Two things to know:
+- The free server **sleeps after 15 idle minutes**, so the first visit can take about a minute to wake it.
+- The SQLite file sits on the server's temporary disk, so **the demo data resets to the 12 sample orders whenever the server restarts**. That's fine for a demo. A real deployment would use Postgres; with Prisma that's mostly a change to the datasource line.
+
 ## How the code is organised
 
 ```
@@ -129,6 +137,6 @@ I used Claude (Claude Code) heavily. It read the task, proposed the design (pure
 - **Customer emails** on stage changes, so customers don't need to ask where their order is.
 - A **public-holiday calendar** and an option for holds to pause the clock, once the team decides how holds should work.
 - Part 2: let her mark orders as "blocked / waiting on someone else" so they drop out of the picks, and learn typical time per stage from the history.
-- Postgres and a hosted version (SQLite is fine locally but not on most serverless hosts), and pagination when there are thousands of orders.
+- Postgres for the hosted version, so data survives restarts (the demo resets on restart), and pagination when there are thousands of orders.
 
 **Time spent:** about 3 hours in one day, less than the suggested 5–6. Most of the code was written with Claude Code, and my time went into understanding the task, checking the rules and results, and reviewing the code.
