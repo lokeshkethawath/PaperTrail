@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { CustomerView } from "@/lib/domain/customer";
+import { IconAlert, IconCalendar, IconCheck, IconFile, IconPause } from "./icons";
 
 export function StatusLookup() {
   const [reference, setReference] = useState("");
@@ -31,46 +32,69 @@ export function StatusLookup() {
     }
   }
 
+  const done = result?.steps.every((s) => s.state === "done");
+
   return (
     <>
-      <form className="card" onSubmit={lookUp}>
-        <div style={{ marginBottom: 12 }}>
+      <form className="public-card" onSubmit={lookUp}>
+        <div className="field">
           <label htmlFor="ref">Order reference</label>
-          <input id="ref" type="text" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="PT-1003" required style={{ width: "100%" }} />
+          <input id="ref" type="text" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="PT-1003" required autoComplete="off" />
         </div>
-        <div style={{ marginBottom: 12 }}>
+        <div className="field">
           <label htmlFor="email">Email address</label>
-          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required style={{ width: "100%" }} />
+          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required autoComplete="email" />
         </div>
-        <button type="submit" disabled={busy}>
-          {busy ? "Looking…" : "Show my order"}
+        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+          {busy ? "Looking it up…" : "Track my order"}
         </button>
-        {error && <div className="error">{error}</div>}
+        {error && (
+          <div className="alert alert-error fade-in">
+            <IconAlert /> {error}
+          </div>
+        )}
       </form>
 
       {result && (
-        <div className="card" style={{ marginTop: 16 }} aria-live="polite">
-          <p className="small" style={{ margin: 0 }}>
-            {result.reference} · {result.service}
+        <div className="public-card fade-in" aria-live="polite">
+          <div className="result-head">
+            <span className={`result-icon ${result.paused ? "ri-paused" : done ? "ri-done" : "ri-progress"}`}>
+              {result.paused ? <IconPause /> : done ? <IconCheck /> : <IconFile />}
+            </span>
+            <div>
+              <div className="result-ref">
+                {result.reference} · {result.service}
+              </div>
+              <h2>
+                {result.firstName ? `Hi ${result.firstName}, ` : ""}
+                {result.headline.charAt(0).toLowerCase() + result.headline.slice(1)}
+              </h2>
+            </div>
+          </div>
+          <p className="muted" style={{ marginBottom: 0 }}>
+            {result.message}
           </p>
-          <h2 style={{ marginTop: 4 }}>
-            {result.firstName ? `Hi ${result.firstName}, ` : ""}
-            {result.headline.charAt(0).toLowerCase() + result.headline.slice(1)}
-          </h2>
-          <p>{result.message}</p>
           {result.expectedBy && (
-            <p>
-              We aim to have this finished by <strong>{result.expectedBy}</strong>.
-            </p>
+            <div className="eta">
+              <IconCalendar />
+              <span>
+                We aim to have this finished by <strong>{result.expectedBy}</strong>.
+              </span>
+            </div>
           )}
-          <ol className="steps">
-            {result.steps.map((s, i) => (
-              <li key={s.label} className={`${s.state}${s.state === "current" && result.paused ? " paused" : ""}`}>
-                <span className="dot">{s.state === "done" ? "✓" : s.state === "current" && result.paused ? "‖" : i + 1}</span>
-                {s.label}
-                {s.state === "current" && result.paused && " (paused)"}
-              </li>
-            ))}
+          <ol className="vsteps">
+            {result.steps.map((s, i) => {
+              const paused = s.state === "current" && result.paused;
+              return (
+                <li key={s.label} className={`${s.state}${paused ? " paused" : ""}`}>
+                  <span className="vdot">{s.state === "done" ? <IconCheck /> : paused ? <IconPause /> : i + 1}</span>
+                  <span className="vlabel">
+                    {s.label}
+                    {paused && <span className="vnote">Paused</span>}
+                  </span>
+                </li>
+              );
+            })}
           </ol>
         </div>
       )}
