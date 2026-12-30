@@ -15,7 +15,7 @@ Needs Node 20 or later.
 
 ```bash
 npm install     # installs packages and generates the Prisma client
-npm test        # 52 tests (unit + integration against a throwaway test database)
+npm test        # 57 tests (unit + integration against a throwaway test database)
 npm run dev     # creates and seeds the SQLite database, then serves http://localhost:3000
 ```
 
@@ -77,6 +77,7 @@ curl -X POST localhost:3000/api/orders/PT-1005/actions -H "Content-Type: applica
 15. The page hides the **internal hold reason** (written for colleagues; it may be blunt or name third parties), **staff names and history**, the **"late" / "at risk" labels**, the full email address and the surname. A paused order says it's paused and that we'll email the customer.
 16. **A target date is shown only while the order is on track.** A late order gets an apology instead of a date that has already passed.
 17. References are accepted as `PT-1001`, `pt-1001 ` or just `1001`.
+18. **Rate limiting:** each IP address gets 10 lookups a minute. The 11th returns `429` with a `Retry-After` header, so nobody can try reference and email pairs at speed. The limit is per IP rather than per order, because a per-order lock would let an attacker lock a real customer out of their own order. The counts live in memory, which is fine for one server ([`src/lib/rate-limit.ts`](src/lib/rate-limit.ts)); with several servers they would move to Redis.
 
 ## Part 2: "Which 10 should I pick?"
 
@@ -117,7 +118,8 @@ I used Claude (Claude Code) heavily. It read the task, proposed the design (pure
 ## Unfinished and what I'd do next
 
 - **Corrections:** undo a mistaken move, cancel an order, merge duplicates (PT-1007 / PT-1008). Each should be recorded in the history.
-- **Real logins** for the operations team instead of a typed name, and **rate limiting** on the customer page so nobody can guess emails at speed.
+- **Real logins** for the operations team instead of a typed name.
+- Move the rate-limit counts to **Redis**, so the limit still holds when the app runs on several servers.
 - **Customer emails** on stage changes, so customers don't need to ask where their order is.
 - A **public-holiday calendar** and an option for holds to pause the clock, once the team decides how holds should work.
 - Part 2: let her mark orders as "blocked / waiting on someone else" so they drop out of the picks, and learn typical time per stage from the history.

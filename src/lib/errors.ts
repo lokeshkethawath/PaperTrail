@@ -35,3 +35,13 @@ export class BadRequestError extends AppError {
     super(message, 400, "BAD_REQUEST");
   }
 }
+
+/** The caller has made too many requests; try again after `retryAfterSeconds`. */
+export class TooManyRequestsError extends AppError {
+  constructor(
+    public readonly retryAfterSeconds: number,
+    message = "Too many attempts. Please wait a minute and try again.",
+  ) {
+    super(message, 429, "TOO_MANY_REQUESTS");
+  }
+}

@@ -1,9 +1,15 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { AppError } from "./errors";
+import { AppError, TooManyRequestsError } from "./errors";
 
 /** Turns thrown errors into JSON responses with the right status code. */
 export function errorResponse(err: unknown) {
+  if (err instanceof TooManyRequestsError) {
+    return NextResponse.json(
+      { error: err.message, code: err.code },
+      { status: err.status, headers: { "Retry-After": String(err.retryAfterSeconds) } },
+    );
+  }
   if (err instanceof AppError) {
     return NextResponse.json({ error: err.message, code: err.code }, { status: err.status });
   }
