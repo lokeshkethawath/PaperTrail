@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Calendar dates (receivedOn, stageSince, neededBy) are stored as "YYYY-MM-DD"
+// strings on purpose: they are dates, not instants, and storing them as
+// DateTime would drag time zones into working-day maths.
+//
+// stage / service / heldFrom are plain strings validated in src/lib/domain
+// (one source of truth for the allowed values and the rules between them).
+model Order {
+  id           Int     @id @default(autoincrement())
+  reference    String  @unique
+  customerName String
+  email        String // stored trimmed + lower-cased
+  service      String // POLICE_CERT | APOSTILLE | FINGERPRINT
+  receivedOn   String
+  stage        String // RECEIVED | DOCS_CHECKED | SUBMITTED | ISSUED | DELIVERED | ON_HOLD
+  stageSince   String
+  neededBy     String?
+  heldFrom     String?
+  holdReason   String?
+  // Bumped on every change. Lets the server refuse a move made from a stale
+  // screen (two people clicking "next stage" on the same order).
+  version      Int     @default(0)
+
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+  events    OrderEvent[]
+
+  @@index([stage])
+  @@index([email])
+}
+
+model OrderEvent {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  at        DateTime
+  actor     String
+  action    String // IMPORTED | ADVANCED | HELD | RESUMED | HOLD_REASON_UPDATED
+  fromStage String?
+  toStage   String?
+  detail    String?
+
+  @@index([orderId, at])
+}
