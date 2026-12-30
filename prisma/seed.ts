@@ -4,40 +4,8 @@
  *   npm run dev       -> seeds only if the database is empty (keeps your changes)
  *   npm run db:reset  -> wipes the database and loads the sample data again
  */
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { PrismaClient } from "@prisma/client";
-import { appNow } from "../src/lib/config";
-import { cleanOrders } from "../src/lib/import";
-
-export async function seed(prisma: PrismaClient, file = join(__dirname, "..", "data", "orders.json")) {
-  const raw = JSON.parse(readFileSync(file, "utf8"));
-  const { orders, warnings } = cleanOrders(raw);
-  const at = appNow();
-
-  await prisma.$transaction(async (tx) => {
-    await tx.orderEvent.deleteMany();
-    await tx.order.deleteMany();
-    for (const o of orders) {
-      await tx.order.create({
-        data: {
-          ...o,
-          events: {
-            create: {
-              at,
-              actor: "System (import)",
-              action: "IMPORTED",
-              fromStage: null,
-              toStage: o.stage,
-              detail: "Loaded from orders.json",
-            },
-          },
-        },
-      });
-    }
-  });
-  return { count: orders.length, warnings };
-}
+import { seed } from "../src/lib/seed";
 
 async function main() {
   const prisma = new PrismaClient();
@@ -58,9 +26,7 @@ async function main() {
   }
 }
 
-if (require.main === module) {
-  main().catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
-}
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
