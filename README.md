@@ -6,6 +6,12 @@ A small order-tracking app for the PaperTrail operations team, built for the Glo
 - **Order page** (`/orders/PT-1001`): details, the moves the rules allow (next stage, put on hold, take off hold, add a missing hold reason) and the full history of who changed what, and when.
 - **Today's picks** (`/today`): the Part 2 answer, "which 10 should I work on?"
 - **Customer status page** (`/status`): a customer enters their reference and email and sees where their order is, in plain words.
+  - **Rate limited:** 10 lookups a minute per IP address; the 11th gets `429 Too Many Requests`. You won't see this in normal use (it isn't in the video), but you can try it:
+    ```bash
+    for i in $(seq 1 11); do curl -s -o /dev/null -w "%{http_code} " -X POST localhost:3000/api/status \
+      -H "Content-Type: application/json" -d '{"reference":"PT-1003","email":"wrong@example.com"}'; done
+    # 404 404 404 404 404 404 404 404 404 404 429
+    ```
 
 Stack: **Next.js 15 (App Router) + TypeScript + Prisma + SQLite**, tests with **Vitest**.
 
