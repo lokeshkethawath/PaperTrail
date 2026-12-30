@@ -2,6 +2,8 @@
 
 A small order-tracking app for the PaperTrail operations team, built for the Globeia engineering internship take-home task.
 
+**Live demo: https://papertrail-g4wy.onrender.com** (free hosting: the first visit can take about a minute to wake up).
+
 - **Orders** (`/`): every order with its stage, due date and late / at-risk status, filterable by stage and by late or at risk. Data problems are flagged next to the order.
 - **Order page** (`/orders/PT-1001`): details, the moves the rules allow (next stage, put on hold, take off hold, add a missing hold reason) and the full history of who changed what, and when.
 - **Today's picks** (`/today`): the Part 2 answer, "which 10 should I work on?"
@@ -32,7 +34,7 @@ npm run dev     # creates and seeds the SQLite database, then serves http://loca
 
 ## Hosted version
 
-**Live demo:** _link coming_
+**Live demo: https://papertrail-g4wy.onrender.com** (customer page: [/status](https://papertrail-g4wy.onrender.com/status))
 
 Hosted on Render's free plan from [`render.yaml`](render.yaml): Render → **New → Blueprint** → pick this repo. Two things to know:
 - The free server **sleeps after 15 idle minutes**, so the first visit can take about a minute to wake it.
