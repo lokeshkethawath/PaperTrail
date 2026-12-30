@@ -90,7 +90,7 @@ The **Today's picks** page (`/today`, with `?n=` to change the number) ranks eve
 
 ## The tool that was new to me
 
-**Prisma** (ORM and schema tool). I hadn't used it before. I learned it by building this project: Claude Code wrote the first schema and queries, and I worked through what each part does using the Prisma docs and the errors I hit along the way.
+**Prisma** (ORM and schema tool). I hadn't used it before. I learned it by building this project: Claude helped me understand first schema and queries, and I worked through what each part does using the Prisma docs and the errors I hit along the way.
 
 What I now understand:
 - **The schema is the source of truth.** `prisma/schema.prisma` describes the tables, and `prisma generate` builds a fully typed client from it. Rename a column there and TypeScript immediately shows every place that breaks.
